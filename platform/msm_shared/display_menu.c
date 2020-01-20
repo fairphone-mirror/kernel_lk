@@ -128,8 +128,7 @@ static char *fastboot_option_menu[] = {
 		[0] = "START\n",
 		[1] = "Restart bootloader\n",
 		[2] = "Recovery mode\n",
-		[3] = "Power off\n",
-		[4] = "Boot to FFBM\n"};
+		[3] = "Power off\n"};
 
 static struct unlock_info munlock_info[] = {
 		[DISPLAY_MENU_LOCK] = {UNLOCK, FALSE},
