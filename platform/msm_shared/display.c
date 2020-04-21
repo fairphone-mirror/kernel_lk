@@ -40,6 +40,8 @@
 #ifdef DISPLAY_TYPE_MDSS
 #include <target/display.h>
 #endif
+#include <platform/timer.h>
+extern bool boot_into_fastboot;
 
 static struct msm_fb_panel_data *panel;
 
@@ -290,6 +292,27 @@ msm_display_on_out:
 	return ret;
 }
 
+int msm_display_flush()
+{
+	int ret = NO_ERROR;
+	struct msm_panel_info *pinfo;
+
+	if (!panel)
+		return ERR_INVALID_ARGS;
+
+	pinfo = &(panel->panel_info);
+	if (!pinfo)
+		return ERR_INVALID_ARGS;
+
+	switch (pinfo->type) {
+		case MIPI_CMD_PANEL:
+			ret = mdp_dma_on(pinfo);
+			break;
+	}
+
+	return ret;
+}
+
 int msm_display_init(struct msm_fb_panel_data *pdata)
 {
 	int ret = NO_ERROR;
@@ -354,7 +377,12 @@ int msm_display_init(struct msm_fb_panel_data *pdata)
 		goto msm_display_init_out;
 
 	fbcon_setup(&(panel->fb));
-	display_image_on_screen();
+
+	if (boot_into_fastboot) {
+		mdelay(1100); // avoid fuzzy screen.
+	} else {
+		display_image_on_screen();
+	}
 
 	if ((panel->dsi2HDMI_config) && (panel->panel_info.has_bridge_chip))
 		ret = panel->dsi2HDMI_config(&(panel->panel_info));
