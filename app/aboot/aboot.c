@@ -275,6 +275,15 @@ static uint32_t recovery_dtbo_size = 0;
 static int auth_kernel_img = 0;
 static device_info device = {DEVICE_MAGIC,0,0,0,0,{0},{0},{0},1,{0},0,{0}};
 
+#ifdef ENABLE_FUSE_CHECK
+static const char *fuse_blown     = " androidboot.oem.color=red";
+static const char *fuse_not_blown = " androidboot.oem.color=brown";
+#endif
+
+#ifdef ENABLE_FUSE_CHECK
+int is_fused = 0;
+#endif
+
 static bool is_allow_unlock = 0;
 
 static char frp_ptns[2][8] = {"config","frp"};
@@ -816,6 +825,19 @@ unsigned char *update_cmdline(const char * cmdline)
 	}
 #endif
 
+#ifdef ENABLE_FUSE_CHECK
+	{
+		int hw_key_status = readl(0xA01D0);
+		is_fused = (hw_key_status & 0x2) >> 1;
+		dprintf(CRITICAL, "hw_key_status = 0x%x, is_fused=%d\n", hw_key_status, is_fused);
+		if (is_fused) {
+			cmdline_len += strlen(fuse_blown);
+		} else {
+			cmdline_len += strlen(fuse_not_blown);
+		}
+	}
+#endif
+
 	if (cmdline_len > 0) {
 		const char *src;
 		unsigned char *dst;
@@ -1132,6 +1154,18 @@ unsigned char *update_cmdline(const char * cmdline)
 		if (dtb_idx != INVALID_PTN) {
 			src = dtb_idx_str;
 			--dst;
+			while ((*dst++ = *src++));
+		}
+#endif
+
+#ifdef ENABLE_FUSE_CHECK
+		if (is_fused) {
+			src = fuse_blown;
+			if (have_cmdline) --dst;
+			while ((*dst++ = *src++));
+		} else {
+			src = fuse_not_blown;
+			if (have_cmdline) --dst;
 			while ((*dst++ = *src++));
 		}
 #endif
