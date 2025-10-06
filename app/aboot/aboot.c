@@ -3197,6 +3197,8 @@ void read_device_info(device_info *dev)
 			write_device_info(info);
 		}
 
+		snprintf(info->bootloader_version, MAX_VERSION_LEN, "%s", BUILD_ID);
+
 		info->charger_screen_enabled = 1;
 		write_device_info(info);
 
@@ -4298,13 +4300,7 @@ void cmd_flash_meta_img(const char *arg, void *data, unsigned sz)
 					img_header_entry[i].size);
 	}
 
-	if (!strncmp(arg, "bootloader", strlen("bootloader")))
-	{
-		strlcpy(device.bootloader_version, TARGET(BOARD), MAX_VERSION_LEN);
-		strlcat(device.bootloader_version, "-", MAX_VERSION_LEN);
-		strlcat(device.bootloader_version, meta_header->img_version, MAX_VERSION_LEN);
-	}
-	else
+	if (strncmp(arg, "bootloader", strlen("bootloader")))
 	{
 		strlcpy(device.radio_version, TARGET(BOARD), MAX_VERSION_LEN);
 		strlcat(device.radio_version, "-", MAX_VERSION_LEN);

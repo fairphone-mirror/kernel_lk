@@ -75,6 +75,8 @@ CFLAGS += -DENABLE_PRODINFO_ACCESS=1
 
 CFLAGS += -DENABLE_FUSE_CHECK=1
 
+CFLAGS += -DBUILD_ID=\"$(BUILD_ID)\"
+
 # setup toolchain prefix
 TOOLCHAIN_PREFIX ?= arm-eabi-
 CFLAGS += -fstack-protector-all
